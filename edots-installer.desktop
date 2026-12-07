@@ -5,5 +5,5 @@ Comment=Install apps from pacman, AUR and Flatpak
 Exec=edots-installer
 Icon=edots-installer
 Terminal=false
-Categories=System;PackageManager;
+Categories=System;PackageManager;Settings;
 StartupWMClass=edots-installer
