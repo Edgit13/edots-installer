@@ -1,0 +1,11 @@
+[package]
+name = "edots-pkg"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Package backends (pacman, AUR, Flatpak, edots pkg), task runner and curated catalog"
+
+[dependencies]
+serde_json.workspace = true
+ureq = "3"
+edots-theme = { path = "../edots-theme" }

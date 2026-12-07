@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Edots Installer
+Comment=Install apps from pacman, AUR and Flatpak
+Exec=edots-installer
+Icon=edots-installer
+Terminal=false
+Categories=System;PackageManager;
+StartupWMClass=edots-installer

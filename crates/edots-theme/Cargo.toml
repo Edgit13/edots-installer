@@ -1,0 +1,9 @@
+[package]
+name = "edots-theme"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Reads the Edots desktop design (Material 3 / Nothing / Linear) and palette so standalone apps match the shell"
+
+[dependencies]
+serde_json.workspace = true
