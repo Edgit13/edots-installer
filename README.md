@@ -16,6 +16,10 @@ Pacman repos, the AUR, Flatpak and the four Edots products in one quiet window.
 
 <br>
 
+<img src="assets/screenshot.png" alt="Edots Installer — Discover page in Linear" width="100%">
+
+<br>
+
 Edots Installer is a small native app for Arch-based desktops. It installs and
 updates packages from **pacman**, the **AUR** and **Flatpak**, and it also knows
 the **Edots products** from `edots pkg` (desktop, wallpapers, toolbox, plugins).
