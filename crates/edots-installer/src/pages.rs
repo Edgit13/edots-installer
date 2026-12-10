@@ -276,7 +276,7 @@ impl App {
         ui.add_space(10.0);
         heading(ds, ui, self.tr("Edots products"));
         self.grid(ds, ui, &self.products, self.view_t0 + 0.2, acts);
-        let apps: Vec<Package> = self.apps.iter().filter(|p| self.caps.supports(p.source)).cloned().collect();
+        let apps = self.apps.clone();
         if !apps.is_empty() {
             ui.add_space(10.0);
             heading(ds, ui, self.tr("Edots apps"));
