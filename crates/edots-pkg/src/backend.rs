@@ -237,11 +237,13 @@ pub fn command(op: Op, p: &Package, caps: &Capabilities) -> Result<Vec<String>, 
             Ok(s(&["edots", "pkg", verb, &p.id]))
         }
         (Source::App, op) => {
-            if !caps.git {
-                return Err("git is required to install Edots apps".into());
-            }
-            if !caps.cargo {
-                return Err("cargo is required to build Edots apps".into());
+            if matches!(op, Op::Install | Op::Update) {
+                if !caps.git {
+                    return Err("git is required to install Edots apps".into());
+                }
+                if !caps.cargo {
+                    return Err("cargo is required to build Edots apps".into());
+                }
             }
             let script = app_script(&p.id, op)?;
             Ok(s(&["bash", "-lc", script.as_str()]))
@@ -323,6 +325,7 @@ mod tests {
         assert!(command(Op::Install, &e, &caps).unwrap_err().contains("edots"));
         let a = Package::new(Source::App, "edots-player");
         assert!(command(Op::Install, &a, &caps).unwrap_err().contains("git"));
+        assert!(command(Op::Remove, &a, &caps).is_ok());
     }
 
     #[test]

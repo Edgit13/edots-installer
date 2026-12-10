@@ -216,7 +216,7 @@ impl App {
             let tw = ds.text_width(&pt, &ds.caps(p.source.label()), 10.5, Fam::Mono) + 12.0;
             widgets::tag(ds, &pt, Pos2::new(rect.max.x - 16.0 - tw, rect.min.y + 28.0), p.source.label(), self.src_color(ds, p.source));
             ds.text_fit(&pt, Pos2::new(rect.min.x + 74.0, rect.min.y + 20.0), &p.name, 15.5, ds.pal.on, Fam::Sans, rect.width() - 74.0 - tw - 30.0, 1);
-            let sub = if p.source == Source::Edots { p.origin.as_str() } else { p.category.unwrap_or("") };
+            let sub = if matches!(p.source, Source::Edots | Source::App) { p.origin.as_str() } else { p.category.unwrap_or("") };
             ds.text_fit(&pt, Pos2::new(rect.min.x + 74.0, rect.min.y + 42.0), sub, 11.5, ds.pal.var, ds.label_fam(), 120.0, 1);
             ds.text_fit(&pt, Pos2::new(rect.min.x + 16.0, rect.min.y + 76.0), &p.description, 12.5, ds.pal.var, ds.label_fam(), rect.width() - 32.0, 2);
             let btn = Rect::from_min_size(Pos2::new(rect.min.x + 16.0, rect.max.y - 16.0 - 34.0), vec2(118.0, 34.0));
