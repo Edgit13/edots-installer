@@ -13,6 +13,8 @@ pub struct Capabilities {
     pub aur_helper: Option<String>,
     pub flatpak: bool,
     pub edots: bool,
+    pub git: bool,
+    pub cargo: bool,
     pub pkexec: bool,
     pub checkupdates: bool,
 }
@@ -30,6 +32,8 @@ impl Capabilities {
             aur_helper: ["paru", "yay"].into_iter().find(|b| has(b)).map(str::to_string),
             flatpak: has("flatpak"),
             edots: has("edots"),
+            git: has("git"),
+            cargo: has("cargo"),
             pkexec: has("pkexec"),
             checkupdates: has("checkupdates"),
         }
@@ -37,7 +41,16 @@ impl Capabilities {
 
     /// Everything on: used by `--demo` so the UI can be explored on any machine.
     pub fn demo() -> Self {
-        Capabilities { pacman: true, aur_helper: Some("paru".into()), flatpak: true, edots: true, pkexec: true, checkupdates: true }
+        Capabilities {
+            pacman: true,
+            aur_helper: Some("paru".into()),
+            flatpak: true,
+            edots: true,
+            git: true,
+            cargo: true,
+            pkexec: true,
+            checkupdates: true,
+        }
     }
 
     pub fn supports(&self, s: Source) -> bool {
@@ -46,6 +59,7 @@ impl Capabilities {
             Source::Aur => self.aur_helper.is_some(),
             Source::Flatpak => self.flatpak,
             Source::Edots => true,
+            Source::App => self.git && self.cargo,
         }
     }
 }
@@ -122,6 +136,12 @@ pub fn list_installed(caps: &Capabilities) -> Vec<Package> {
             out.push(p);
         }
     }
+    for mut p in crate::catalog::edots_apps() {
+        if edots_installed(&p.id) {
+            p.installed = Some(p.version.clone());
+            out.push(p);
+        }
+    }
     out
 }
 
@@ -134,6 +154,7 @@ pub fn edots_installed(id: &str) -> bool {
         "nook-wallpapers" => std::fs::read_dir(home.join("Pictures/Wallpapers")).map(|mut d| d.next().is_some()).unwrap_or(false),
         "nook-toolbox" => which("upkg").is_some(),
         "edots-plugins" => cfg.join("edots/plugins").is_dir(),
+        "edots-player" => home.join(".local/bin/edots-player").is_file() || which("edots-player").is_some(),
         _ => false,
     }
 }
@@ -215,7 +236,42 @@ pub fn command(op: Op, p: &Package, caps: &Capabilities) -> Result<Vec<String>, 
             };
             Ok(s(&["edots", "pkg", verb, &p.id]))
         }
+        (Source::App, op) => {
+            if !caps.git {
+                return Err("git is required to install Edots apps".into());
+            }
+            if !caps.cargo {
+                return Err("cargo is required to build Edots apps".into());
+            }
+            let script = app_script(&p.id, op)?;
+            Ok(s(&["bash", "-lc", script.as_str()]))
+        }
     }
+}
+
+/// Standalone apps live in their own repositories. Keep the checkout under
+/// `~/.local/share/edots/apps`, pull on update, and let the repo's install.sh
+/// place the binary and desktop entry.
+fn app_script(id: &str, op: Op) -> Result<String, String> {
+    if id != "edots-player" {
+        return Err(format!("unknown Edots app: {id}"));
+    }
+    let dir = "$HOME/.local/share/edots/apps/edots-player";
+    let script = match op {
+        Op::Install | Op::Update => format!(
+            "set -euo pipefail\n\
+             dir=\"{dir}\"\n\
+             if [ -d \"$dir/.git\" ]; then git -C \"$dir\" pull --ff-only; \
+             else mkdir -p \"$(dirname \"$dir\")\"; git clone --depth 1 https://github.com/Edgit13/edots-player.git \"$dir\"; fi\n\
+             bash \"$dir/install.sh\""
+        ),
+        Op::Remove => format!(
+            "set -euo pipefail\n\
+             rm -f \"$HOME/.local/bin/edots-player\" \"$HOME/.local/share/applications/edots-player.desktop\"\n\
+             rm -rf \"{dir}\""
+        ),
+    };
+    Ok(script)
 }
 
 /// Update everything of one source.
@@ -237,6 +293,7 @@ pub fn bulk_command(source: Source, caps: &Capabilities) -> Result<Vec<String>, 
         }
         Source::Flatpak => Ok(s(&["flatpak", "update", "-y", "--noninteractive"])),
         Source::Edots => Err("Edots products update one by one".into()),
+        Source::App => Err("Edots apps update one by one".into()),
     }
 }
 
@@ -264,6 +321,20 @@ mod tests {
         assert!(command(Op::Install, &p, &caps).is_err());
         let e = Package::new(Source::Edots, "edots-desktop");
         assert!(command(Op::Install, &e, &caps).unwrap_err().contains("edots"));
+        let a = Package::new(Source::App, "edots-player");
+        assert!(command(Op::Install, &a, &caps).unwrap_err().contains("git"));
+    }
+
+    #[test]
+    fn edots_app_installs_from_its_repo() {
+        let caps = Capabilities::demo();
+        let p = Package::new(Source::App, "edots-player");
+        let c = command(Op::Install, &p, &caps).unwrap();
+        assert_eq!(c[0], "bash");
+        assert_eq!(c[1], "-lc");
+        assert!(c[2].contains("Edgit13/edots-player"));
+        assert!(c[2].contains("install.sh"));
+        assert!(command(Op::Install, &Package::new(Source::App, "nope"), &caps).is_err());
     }
 
     #[test]

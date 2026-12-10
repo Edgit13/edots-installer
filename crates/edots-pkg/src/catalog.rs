@@ -47,6 +47,31 @@ pub fn edots_products() -> Vec<Package> {
         .collect()
 }
 
+/// Standalone Edots apps. They live in their own repositories, so the installer
+/// clones and builds them instead of calling `edots pkg`.
+pub fn edots_apps() -> Vec<Package> {
+    let items: [(&str, &str, &str, &str, &str); 1] = [(
+        "edots-player",
+        "Edots Player",
+        "A fast, light music player: library search, cover art and MPRIS, with the shell palette live. Rust + egui, no GTK or Qt.",
+        "MIT",
+        "0.1.0",
+    )];
+    items
+        .into_iter()
+        .map(|(id, name, desc, lic, ver)| {
+            let mut p = Package::new(Source::App, id);
+            p.name = name.into();
+            p.description = desc.into();
+            p.version = ver.into();
+            p.origin = lic.into();
+            p.url = Some(format!("https://ekhub.pp.ua/products/{id}.html"));
+            p.category = Some("Edots");
+            p
+        })
+        .collect()
+}
+
 /// (category, source, id, display name, description)
 const CURATED: &[(&str, Source, &str, &str, &str)] = &[
     ("Browsers", Source::Repo, "firefox", "Firefox", "Fast, private and open-source web browser from Mozilla."),
@@ -119,5 +144,14 @@ mod tests {
     #[test]
     fn four_products() {
         assert_eq!(edots_products().len(), 4);
+    }
+
+    #[test]
+    fn player_is_an_app() {
+        let apps = edots_apps();
+        assert_eq!(apps.len(), 1);
+        assert_eq!(apps[0].id, "edots-player");
+        assert_eq!(apps[0].source, Source::App);
+        assert_eq!(apps[0].version, "0.1.0");
     }
 }

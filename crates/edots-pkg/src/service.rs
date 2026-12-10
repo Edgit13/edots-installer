@@ -91,6 +91,7 @@ fn real_search(q: &str, source: Source) -> Result<Vec<Package>, String> {
         Source::Aur => backend::search_aur(q),
         Source::Flatpak => backend::search_flatpak(q),
         Source::Edots => Ok(local_match(catalog::edots_products(), q)),
+        Source::App => Ok(local_match(catalog::edots_apps(), q)),
     }
 }
 
@@ -104,7 +105,7 @@ fn local_match(items: Vec<Package>, q: &str) -> Vec<Package> {
 
 fn demo_search(q: &str, source: Source) -> Result<Vec<Package>, String> {
     let delay = match source {
-        Source::Edots => 60,
+        Source::Edots | Source::App => 60,
         Source::Repo => 350,
         Source::Flatpak => 900,
         Source::Aur => 1400,
@@ -112,6 +113,9 @@ fn demo_search(q: &str, source: Source) -> Result<Vec<Package>, String> {
     thread::sleep(Duration::from_millis(delay));
     if source == Source::Edots {
         return Ok(local_match(catalog::edots_products(), q));
+    }
+    if source == Source::App {
+        return Ok(local_match(catalog::edots_apps(), q));
     }
     let mut v: Vec<Package> = local_match(catalog::curated(), q).into_iter().filter(|p| p.source == source).collect();
     let slug: String = q.to_lowercase().chars().filter(|c| c.is_alphanumeric()).collect();

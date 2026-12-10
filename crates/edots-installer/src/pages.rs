@@ -92,6 +92,7 @@ impl App {
     pub(crate) fn src_color(&self, ds: &Ds, s: Source) -> egui::Color32 {
         match s {
             Source::Edots => ds.pal.accent,
+            Source::App => ds.pal.tert,
             Source::Repo => ds.pal.success,
             Source::Aur => ds.pal.warning,
             Source::Flatpak => ds.pal.tert,
@@ -275,6 +276,12 @@ impl App {
         ui.add_space(10.0);
         heading(ds, ui, self.tr("Edots products"));
         self.grid(ds, ui, &self.products, self.view_t0 + 0.2, acts);
+        let apps: Vec<Package> = self.apps.iter().filter(|p| self.caps.supports(p.source)).cloned().collect();
+        if !apps.is_empty() {
+            ui.add_space(10.0);
+            heading(ds, ui, self.tr("Edots apps"));
+            self.grid(ds, ui, &apps, self.view_t0 + 0.28, acts);
+        }
         ui.add_space(10.0);
         heading(ds, ui, self.tr("Popular apps"));
         let mut labels = vec![self.tr("All").to_string()];
@@ -574,7 +581,7 @@ impl App {
         let (r, _) = ui.allocate_exact_size(vec2(w, 112.0), Sense::hover());
         widgets::card(ds, &pt, r, 0.0, ds.shape.xl);
         ds.text(&pt, Pos2::new(r.min.x + 24.0, r.min.y + 30.0), Align2::LEFT_CENTER, self.tr("Detected tools"), 16.0, pal.on, ds.title_fam());
-        let tools = [("pacman", self.caps.pacman), (self.caps.aur_helper.as_deref().unwrap_or("paru / yay"), self.caps.aur_helper.is_some()), ("flatpak", self.caps.flatpak), ("edots", self.caps.edots), ("pkexec", self.caps.pkexec)];
+        let tools = [("pacman", self.caps.pacman), (self.caps.aur_helper.as_deref().unwrap_or("paru / yay"), self.caps.aur_helper.is_some()), ("flatpak", self.caps.flatpak), ("edots", self.caps.edots), ("git", self.caps.git), ("cargo", self.caps.cargo), ("pkexec", self.caps.pkexec)];
         let (mut x, mut yy) = (r.min.x + 24.0, r.min.y + 62.0);
         for (name, ok) in tools {
             let cw = ds.text_width(&pt, name, 12.5, Fam::Mono) + 52.0;

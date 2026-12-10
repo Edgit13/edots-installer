@@ -64,10 +64,20 @@ fn main() -> eframe::Result {
                 app.query_edit = -10.0;
             }
             if let Some(id) = install {
-                let mut p = edots_pkg::Package::new(edots_pkg::Source::Repo, id.clone());
-                p.name = id;
-                p.version = "1.0".into();
-                app.enqueue(edots_pkg::Op::Install, p, 0.0);
+                let known = app
+                    .apps
+                    .iter()
+                    .find(|p| p.id == id)
+                    .or_else(|| app.products.iter().find(|p| p.id == id))
+                    .cloned();
+                if let Some(p) = known {
+                    app.enqueue(edots_pkg::Op::Install, p, 0.0);
+                } else {
+                    let mut p = edots_pkg::Package::new(edots_pkg::Source::Repo, id.clone());
+                    p.name = id;
+                    p.version = "1.0".into();
+                    app.enqueue(edots_pkg::Op::Install, p, 0.0);
+                }
             }
             if open {
                 let p = app.products[0].clone();

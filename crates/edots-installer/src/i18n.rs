@@ -44,6 +44,7 @@ pub fn t(lang: Lang, s: &'static str) -> &'static str {
         "All" => "Усі",
         "Featured" => "Рекомендоване",
         "Edots products" => "Продукти Edots",
+        "Edots apps" => "Застосунки Edots",
         "Popular apps" => "Популярні програми",
         "Everything is up to date" => "Усе актуальне",
         "Check again" => "Перевірити знову",

@@ -168,6 +168,7 @@ pub struct App {
 
     pub curated: Vec<Package>,
     pub products: Vec<Package>,
+    pub apps: Vec<Package>,
     pub category: Option<usize>,
     pub hero: usize,
     pub hero_prev: usize,
@@ -236,6 +237,7 @@ impl App {
             updates_t0: -10.0,
             curated: edots_pkg::catalog::curated(),
             products: edots_pkg::catalog::edots_products(),
+            apps: edots_pkg::catalog::edots_apps(),
             category: None,
             hero: 0,
             hero_prev: 0,

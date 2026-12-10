@@ -5,7 +5,7 @@
 # Edots Installer
 
 **A standalone GUI package installer for the Edots desktop.**
-Pacman repos, the AUR, Flatpak and the four Edots products in one quiet window.
+Pacman repos, the AUR, Flatpak, the four Edots products and the standalone Edots apps in one quiet window.
 
 [![Rust](https://img.shields.io/badge/Rust-2021-000000?style=flat-square&logo=rust)](https://www.rust-lang.org/)
 [![egui](https://img.shields.io/badge/UI-egui%20%2F%20eframe-6B4EBA?style=flat-square)](https://github.com/emilk/egui)
@@ -22,8 +22,9 @@ Pacman repos, the AUR, Flatpak and the four Edots products in one quiet window.
 
 Edots Installer is a small native app for Arch-based desktops. It installs and
 updates packages from **pacman**, the **AUR** and **Flatpak**, and it also knows
-the **Edots products** from `edots pkg` (desktop, wallpapers, toolbox, plugins).
-No GTK, no Qt, no browser: the whole UI is Rust + egui.
+the **Edots products** from `edots pkg` (desktop, wallpapers, toolbox, plugins)
+plus the standalone **Edots apps** such as Edots Player. No GTK, no Qt, no
+browser: the whole UI is Rust + egui.
 
 It follows the running shell: `~/.config/quickshell/theme.json` and
 `colors.json` are watched live, so **Material 3**, **Nothing** and **Linear**
@@ -35,7 +36,7 @@ It follows the running shell: `~/.config/quickshell/theme.json` and
 
 | | |
 |---|---|
-| 🔎 **One search** | Repos, AUR, Flatpak and Edots products share one field. Type a name, see the source, version and size, then install. |
+| 🔎 **One search** | Repos, AUR, Flatpak, Edots products and Edots apps share one field. Type a name, see the source, version and size, then install. |
 | 📦 **Real package work** | Install, remove and update through the normal `pacman`, `paru`/`yay` and `flatpak` commands. Nothing is hidden behind a private format. |
 | 🧵 **Background queue** | Searches, installs and updates run on worker threads. The window stays responsive; logs stream into the activity page. |
 | 🔐 **Polkit, not a terminal** | Privileged pacman calls use `pkexec`, so the Edots polkit dialog asks for the password. No embedded terminal and no saved password. |
@@ -50,8 +51,8 @@ It follows the running shell: `~/.config/quickshell/theme.json` and
 - Rust stable (the workspace uses the 2021 edition).
 - Wayland or X11. The binary is built with the `glow` renderer and both
   `wayland` and `x11` eframe features.
-- Optional, discovered at runtime: `flatpak`, `paru` or `yay`, `pkexec`, and
-  the `edots` CLI for the product catalog.
+- Optional, discovered at runtime: `flatpak`, `paru` or `yay`, `pkexec`, the
+  `edots` CLI for the product catalog, and `git` + `cargo` for Edots apps.
 
 ## Build and run
 
@@ -102,7 +103,7 @@ the app launcher or run `edots-installer`.
 crates/
   edots-theme/      Design, Palette, Shape, Motion; reads theme.json + colors.json; ThemeWatcher (live)
   edots-pkg/        Package/Task model, parsers, backends, Runner (queue + streamed logs),
-                    Service (async search/updates), curated Edots catalog
+                    Service (async search/updates), curated Edots catalog and apps
   edots-installer/  egui app: ds (design system), widgets, icons, bg (animated art),
                     pages, overlay (drawer/toasts), frame, app (state + Act pattern)
 ```
@@ -115,6 +116,13 @@ crates/
   password dialog on the active monitor.
 - Preferences (design, mode, language, ambient override) live in
   `~/.config/edots/installer.json`; defaults follow the desktop.
+
+## Edots apps
+
+Standalone apps are cloned into `~/.local/share/edots/apps/<id>`, built with
+`cargo`, and installed by the repository's own `install.sh`. **Edots Player** is
+the first entry. Removing an app deletes its checkout, binary and desktop entry,
+but keeps the app's settings in `~/.config`.
 
 ## Tests
 

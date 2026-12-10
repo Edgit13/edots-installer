@@ -34,6 +34,7 @@ pub fn rank(query: &str, p: &Package) -> u32 {
     if score > 0 {
         score += match p.source {
             Source::Edots => 80,
+            Source::App => 70,
             Source::Repo => 30,
             Source::Flatpak => 15,
             Source::Aur => 0,

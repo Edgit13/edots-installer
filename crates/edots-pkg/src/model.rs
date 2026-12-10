@@ -3,17 +3,19 @@
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Source {
     Edots,
+    App,
     Repo,
     Aur,
     Flatpak,
 }
 
 impl Source {
-    pub const ALL: [Source; 4] = [Source::Edots, Source::Repo, Source::Aur, Source::Flatpak];
+    pub const ALL: [Source; 5] = [Source::Edots, Source::App, Source::Repo, Source::Aur, Source::Flatpak];
 
     pub fn label(self) -> &'static str {
         match self {
             Source::Edots => "Edots",
+            Source::App => "App",
             Source::Repo => "Repo",
             Source::Aur => "AUR",
             Source::Flatpak => "Flatpak",

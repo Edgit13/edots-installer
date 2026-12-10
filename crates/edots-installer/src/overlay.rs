@@ -63,7 +63,7 @@ impl App {
         let inst = self.inst_version(p);
         let mut rows: Vec<(&str, String)> = vec![(t(self.lang, "Source"), p.source.label().to_string())];
         if !p.origin.is_empty() {
-            rows.push((if p.source == Source::Edots { t(self.lang, "License") } else { t(self.lang, "Repository") }, p.origin.clone()));
+            rows.push((if matches!(p.source, Source::Edots | Source::App) { t(self.lang, "License") } else { t(self.lang, "Repository") }, p.origin.clone()));
         }
         if let Some(v) = &inst {
             rows.push((t(self.lang, "Installed"), v.clone()));
